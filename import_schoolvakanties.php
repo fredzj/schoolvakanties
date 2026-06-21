@@ -33,6 +33,11 @@ define('DB_CHARSET', 'utf8mb4');
 // API endpoint
 define('API_URL', 'https://opendata.rijksoverheid.nl/v1/infotypes/schoolholidays?output=json');
 
+function logLine(string $message): void
+{
+    echo sprintf('[%s] %s', date('H:i:s'), $message);
+}
+
 function createConnection(): PDO
 {
     if (DB_NAME === '' || DB_USER === '') {
@@ -136,21 +141,21 @@ function importHolidays(PDO $pdo, array $rows): int
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 try {
-    echo "Fetching school holidays from rijksoverheid.nl...\n";
+    logLine("Fetching school holidays from rijksoverheid.nl...\n");
     $rows = fetchHolidays();
-    echo sprintf("  Fetched %d records.\n", count($rows));
+    logLine(sprintf("  Fetched %d records.\n", count($rows)));
 
-    echo "Connecting to database...\n";
+    logLine("Connecting to database...\n");
     $pdo = createConnection();
 
-    echo "Creating table if not exists...\n";
+    logLine("Creating table if not exists...\n");
     createTable($pdo);
 
-    echo "Importing records...\n";
+    logLine("Importing records...\n");
     $imported = importHolidays($pdo, $rows);
-    echo sprintf("  Done. %d rows imported into school_holidays.\n", $imported);
+    logLine(sprintf("  Done. %d rows imported into school_holidays.\n", $imported));
 
 } catch (Throwable $e) {
-    fwrite(STDERR, 'Error: ' . $e->getMessage() . "\n");
+    fwrite(STDERR, sprintf('[%s] Error: %s' . "\n", date('H:i:s'), $e->getMessage()));
     exit(1);
 }
